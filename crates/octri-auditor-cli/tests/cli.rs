@@ -125,10 +125,15 @@ fn deadline_terminates_blocked_input_and_rejects_unbounded_configuration() {
     assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("TIMEOUT"));
     assert!(started.elapsed() < std::time::Duration::from_secs(5));
-    for value in ["0", "30001", "bad"] {
+    for value in ["0", "900001", "bad"] {
         assert_eq!(
             cli(&["--timeout-ms", value, "rules"], "").status.code(),
             Some(2)
         );
     }
+    // The ceiling itself is accepted: hosts raise it to score large documents.
+    assert_eq!(
+        cli(&["--timeout-ms", "900000", "rules"], "").status.code(),
+        Some(0)
+    );
 }
