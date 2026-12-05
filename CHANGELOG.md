@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `--timeout-ms` accepts up to 900000 (fifteen minutes), up from 30000, so a
+  host can score very large specifications on purpose. The default is still 30000.
+
 ## 0.2.0
 
 - Vendors octri-parser 0.2.0. Requests that send a removed config field fail

@@ -14,6 +14,12 @@ use std::{
     time::Duration,
 };
 
+/// Deadline when --timeout-ms is absent.
+const DEFAULT_TIMEOUT_MS: u64 = 30_000;
+/// Largest --timeout-ms accepted. A bound still has to exist: the deadline is
+/// what keeps a blocked stdin or a pathological document from running forever.
+const MAX_TIMEOUT_MS: u64 = 900_000;
+
 const HELP: &str = r#"Octri Spec Auditor
 
 Commands:
@@ -28,8 +34,10 @@ Commands:
   rules [--output FILE] [--force]
   execute   Read one ABI-v1 JSON envelope from stdin; emit Ok/Err JSON.
 
-Global prefix: --timeout-ms N (1..30000, default 30000).
-Wall-clock deadline includes input reads and output writes.
+Global prefix: --timeout-ms N (1..900000, default 30000).
+Wall-clock deadline includes input reads and output writes. The ceiling is
+fifteen minutes so a host can score very large documents on purpose; the
+default stays at thirty seconds.
 
 Offline only. References never authorize filesystem or network retrieval.
 Supply dependencies with --file. Relative names resolve against the input's
@@ -126,12 +134,16 @@ fn run() -> Result<u8> {
         let value = raw
             .get(1)
             .and_then(|arg| arg.parse::<u64>().ok())
-            .filter(|value| (1..=30_000).contains(value))
-            .ok_or_else(|| error("--timeout-ms requires an integer from 1 to 30000"))?;
+            .filter(|value| (1..=MAX_TIMEOUT_MS).contains(value))
+            .ok_or_else(|| {
+                error(&format!(
+                    "--timeout-ms requires an integer from 1 to {MAX_TIMEOUT_MS}"
+                ))
+            })?;
         raw.drain(..2);
         value
     } else {
-        30_000
+        DEFAULT_TIMEOUT_MS
     };
     let _deadline = Deadline::start(milliseconds);
     if raw.is_empty() {
