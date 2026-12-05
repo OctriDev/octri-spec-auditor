@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (release/0.1)
+
+- `--timeout-ms` accepts up to 900000 (fifteen minutes), up from 30000, so a
+  host can score very large specifications on purpose. The default is still 30000.
+
 ## 0.1.3
 
 - Preserve authored operation IDs with unfamiliar leading actions, regardless of HTTP method, casing or matching tags. Naming suggestions no longer infer a missing action from an incomplete verb vocabulary.
