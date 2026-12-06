@@ -146,7 +146,7 @@ pub fn audit_with_analysis(request: &AuditRequest) -> Result<AuditedSource> {
         operations: inspection.map_or(0, |inventory| inventory.statistics.operations),
         models: inspection.map_or(0, |inventory| inventory.statistics.schemas),
         paths: inspection.map_or(0, |inventory| inventory.statistics.paths),
-        schemas: source::Sources(&parsed).schemas().len(),
+        schemas: source::Sources::new(&parsed).schemas().len(),
     };
     let mut deducted = 0.0;
     let by_rule: Vec<_> = catalogue::RULES.iter().map(|rule| {

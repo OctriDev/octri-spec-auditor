@@ -4,6 +4,9 @@
 
 - `--timeout-ms` accepts up to 900000 (fifteen minutes), up from 30000, so a
   host can score very large specifications on purpose. The default is still 30000.
+- Following a `$ref` is now one indexed lookup instead of a scan of every
+  reference edge. GitHub's REST spec audits in about two seconds instead of
+  over four minutes; reports are unchanged byte for byte.
 
 ## 0.1.3
 

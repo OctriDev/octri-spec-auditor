@@ -161,7 +161,7 @@ impl Findings<'_> {
 
 pub fn run(report: &Report, limit: usize) -> Findings<'_> {
     let mut findings = Findings {
-        sources: Sources(report),
+        sources: Sources::new(report),
         values: Vec::new(),
         limit,
         truncated: false,
