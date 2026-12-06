@@ -2,15 +2,35 @@
 
 use octri_parser::{Address, Location, Report};
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 pub fn child(pointer: &str, name: &str) -> String {
     format!("{pointer}/{}", name.replace('~', "~0").replace('/', "~1"))
 }
 
-pub struct Sources<'a>(pub &'a Report);
+/// `$ref` edges keyed by the URI and pointer of the `$ref` member itself.
+/// Only the first edge recorded for a member is kept, which is the one a
+/// linear scan of `Report::references` would find.
+type RefIndex<'a> = HashMap<&'a str, HashMap<&'a str, Option<&'a Address>>>;
 
-impl Sources<'_> {
+pub struct Sources<'a>(pub &'a Report, RefIndex<'a>);
+
+impl<'a> Sources<'a> {
+    pub fn new(report: &'a Report) -> Self {
+        let mut index: RefIndex<'a> = HashMap::new();
+        for edge in &report.references {
+            if !edge.from.address.pointer.ends_with("/$ref") {
+                continue;
+            }
+            index
+                .entry(edge.from.address.uri.as_str())
+                .or_default()
+                .entry(edge.from.address.pointer.as_str())
+                .or_insert(edge.target.as_ref().map(|target| &target.address));
+        }
+        Self(report, index)
+    }
+
     pub fn value(&self, at: &Address) -> Option<&Value> {
         self.0
             .sources
@@ -39,16 +59,15 @@ impl Sources<'_> {
         let mut at = at.clone();
         let mut seen = BTreeSet::new();
         while seen.insert(at.clone()) {
-            let Some(edge) = self.0.references.iter().find(|edge| {
-                edge.from.address.uri == at.uri
-                    && edge.from.address.pointer == child(&at.pointer, "$ref")
-            }) else {
+            let member = child(&at.pointer, "$ref");
+            let Some(Some(target)) = self
+                .1
+                .get(at.uri.as_str())
+                .and_then(|edges| edges.get(member.as_str()))
+            else {
                 break;
             };
-            let Some(target) = &edge.target else {
-                break;
-            };
-            at = target.address.clone();
+            at = (*target).clone();
         }
         at
     }

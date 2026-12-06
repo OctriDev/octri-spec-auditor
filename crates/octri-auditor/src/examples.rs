@@ -46,7 +46,7 @@ impl Examples {
             .map(|source| (source.uri.clone(), source.document.clone()))
             .collect();
         if legacy {
-            for at in Sources(report).schemas() {
+            for at in Sources::new(report).schemas() {
                 if let Some(schema) = documents
                     .get_mut(&at.uri)
                     .and_then(|document| document.pointer_mut(&at.pointer))

@@ -155,7 +155,7 @@ impl Findings<'_> {
 
 pub fn run(report: &Report) -> Findings<'_> {
     let mut findings = Findings {
-        sources: Sources(report),
+        sources: Sources::new(report),
         values: Vec::new(),
         examples: crate::examples::Examples::new(report),
         last_inserted: false,
