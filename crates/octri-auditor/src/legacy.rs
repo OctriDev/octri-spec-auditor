@@ -121,7 +121,7 @@ pub fn fix(input: LegacyFixRequest) -> Result<LegacyFixResult> {
         &mut NoIo,
     )
     .map_err(|error| AuditError::new("PATCH_PARSE", error.message))?;
-    let sources = Sources(&parsed);
+    let sources = Sources::new(&parsed);
     let target = input.key.strip_prefix(&format!("{rule_id}:")).unwrap_or("");
     let operation = parsed
         .inspection
