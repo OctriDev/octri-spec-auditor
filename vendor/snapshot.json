@@ -3,8 +3,8 @@
   "provenance": "Vendored source snapshots pinned by SHA-256. Snapshot hashes identify the exact imported files; release qualification and source review are separate gates.",
   "files": {
     "PARSER-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "PARSER-THIRD-PARTY-NOTICES.md": "01ba66b64b26eea3af1f29b1731b39b97353695b63eba0919c9ed46128fb7236",
-    "octri-parser/Cargo.toml": "2ee0bb4f5c7af3641e4ce87e27ac98a15a8fd994f576be52e10d5bf188121f9e",
+    "PARSER-THIRD-PARTY-NOTICES.md": "5b2ad2e67e64267982d70dfdd5163fa80aece7aa6a07e83b2a231ebb5d19167b",
+    "octri-parser/Cargo.toml": "8a8d8f08c7296fad2e25e3302dff03bffa1ee582f6ed0473491eae92e87928f5",
     "octri-parser/examples/benchmark.rs": "73665a12fdf78b3e2ed2540b858c78aeaaaa3f8996fb38d4754d05e4455b9c7e",
     "octri-parser/schemas/OAI-LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "octri-parser/schemas/README.md": "ee2f560d45f2841466fa6aec4a9c202537e6f583b75bf7a6248c14848c7b5696",
