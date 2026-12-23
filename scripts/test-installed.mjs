@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -307,6 +308,9 @@ try {
   check("Swift package", join(swiftDirectory, "BindingCheck"), [library]);
   const rustConsumer = join(directory, "rust-consumer");
   mkdirSync(join(rustConsumer, "src"), { recursive: true });
+  // Resolve to the locked versions: a fresh offline resolve fails once any of
+  // them is yanked.
+  copyFileSync("Cargo.lock", join(rustConsumer, "Cargo.lock"));
   writeFileSync(
     join(rustConsumer, "Cargo.toml"),
     `[package]\nname="installed-consumer"\nversion="0.0.0"\nedition="2024"\n[dependencies]\noctri-auditor={path="${installed}/crates/octri-auditor"}\nserde_json="1"\n`,
