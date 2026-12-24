@@ -1,7 +1,7 @@
 //! Built-in checks over the parser's effective inventory and immutable sources.
 
 use crate::{Category, Edit, Finding, ProposedFix, Severity, catalogue, naming, source::Sources};
-use octri_parser::{Address, ApiOperation, Dialect, Location, Report};
+use octri_parser::{Address, ApiOperation, Dialect, Inspection, Location, Report};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -159,6 +159,23 @@ impl Findings<'_> {
     }
 }
 
+/// An operation a client can call. Webhooks and callbacks describe requests the
+/// API sends, so no generator turns them into a method and their receiver owes
+/// no error contract, operationId or tag. They leave the operation count and the
+/// operation rules together: a finding without a matching denominator would
+/// distort the score. Integrity and schema checks still cover them.
+pub fn callable(operation: &ApiOperation) -> bool {
+    operation.kind == "path"
+}
+
+pub fn callable_operations(inspection: &Inspection) -> usize {
+    inspection
+        .operations
+        .iter()
+        .filter(|operation| callable(operation))
+        .count()
+}
+
 pub fn run(report: &Report, limit: usize) -> Findings<'_> {
     let mut findings = Findings {
         sources: Sources::new(report),
@@ -207,6 +224,7 @@ pub fn run(report: &Report, limit: usize) -> Findings<'_> {
     let mut ids: BTreeMap<String, Location> = BTreeMap::new();
     let mut public_names: BTreeMap<String, Location> = BTreeMap::new();
     let mut mcp_names: BTreeMap<String, Location> = BTreeMap::new();
+    // Proposed names must avoid every authored operationId, webhooks included.
     let mut reserved: BTreeSet<_> = inspection
         .operations
         .iter()
@@ -216,7 +234,7 @@ pub fn run(report: &Report, limit: usize) -> Findings<'_> {
     let mut shapes: BTreeMap<String, (BTreeSet<String>, Vec<Address>)> = BTreeMap::new();
     let mut naming_conventions = naming::NamingConventions::new(&inspection.operations);
 
-    for operation in &inspection.operations {
+    for operation in inspection.operations.iter().filter(|item| callable(item)) {
         if findings.truncated {
             break;
         }
@@ -353,10 +371,11 @@ pub fn run(report: &Report, limit: usize) -> Findings<'_> {
     }
     audit_paths(&mut findings, document, &root);
     if !inspection.operations.iter().any(|operation| {
-        operation
-            .servers
-            .iter()
-            .any(|server| text(server.get("url")))
+        callable(operation)
+            && operation
+                .servers
+                .iter()
+                .any(|server| text(server.get("url")))
     }) && !document
         .get("servers")
         .and_then(Value::as_array)
@@ -383,12 +402,13 @@ pub fn run(report: &Report, limit: usize) -> Findings<'_> {
         audit_schema(&mut findings, &address, report.dialect);
     }
     audit_media_examples(&mut findings, report.dialect);
-    if inspection.statistics.operations > 300 || inspection.statistics.schemas > 400 {
+    let operations = callable_operations(inspection);
+    if operations > 300 || inspection.statistics.schemas > 400 {
         findings.push(
             "project-size",
             format!(
-                "{} operations, {} models",
-                inspection.statistics.operations, inspection.statistics.schemas
+                "{operations} operations, {} models",
+                inspection.statistics.schemas
             ),
             findings.sources.location(&root),
             "Consider splitting generated packages by intentionally independent API groups.",

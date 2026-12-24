@@ -91,7 +91,7 @@
           "required": ["schemaVersion", "rulesetVersion", "fingerprints"],
           "properties": {
             "schemaVersion": { "const": "1.0.0" },
-            "rulesetVersion": { "const": "1.0.0" },
+            "rulesetVersion": { "const": "1.0.4" },
             "fingerprints": {
               "type": "array",
               "maxItems": 10000,

@@ -26,6 +26,9 @@ impl NamingConventions {
                 continue;
             };
             conventions.reserved.insert(camel(id).to_ascii_lowercase());
+            if !crate::rules::callable(operation) {
+                continue;
+            }
             let words = operation_words(id);
             let Some(first) = words.first().filter(|word| verbs::family(word).is_some()) else {
                 continue;
@@ -439,6 +442,9 @@ pub fn namespace_conflicts(
     let mut paths: BTreeMap<Vec<String>, usize> = BTreeMap::new();
     let mut methods: BTreeMap<(Vec<String>, String), usize> = BTreeMap::new();
     for (index, operation) in operations.iter().enumerate() {
+        if !crate::rules::callable(operation) {
+            continue;
+        }
         let Some(authored) = sources.value(&operation.location.address) else {
             continue;
         };

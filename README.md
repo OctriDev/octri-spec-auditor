@@ -155,6 +155,9 @@ Each enabled weighted rule deducts
 `weight × (0.2 + 0.8 × min(1, live findings / max(surface, 1)))` from ten points.
 Passing rules deduct zero. Integrity failures and incomplete coverage block the
 score at zero. Severity thresholds control CI independently of numeric score.
+Operations are the ones a client can call, declared under `paths`. Webhooks and
+callbacks are requests the API sends, so they are left out of the operation count
+and the operation rules; their schemas, examples and structure are still checked.
 Exclusions remain visible; fail-on-new requires a version-matched baseline.
 Run `octri-spec-audit rules` for the complete rule catalogue and remediation.
 

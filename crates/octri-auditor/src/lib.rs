@@ -143,7 +143,7 @@ pub fn audit_with_analysis(request: &AuditRequest) -> Result<AuditedSource> {
     ignored_findings.sort_by(|left, right| left.fingerprint.cmp(&right.fingerprint));
     let inspection = parsed.inspection.as_ref();
     let surface = Surface {
-        operations: inspection.map_or(0, |inventory| inventory.statistics.operations),
+        operations: inspection.map_or(0, rules::callable_operations),
         models: inspection.map_or(0, |inventory| inventory.statistics.schemas),
         paths: inspection.map_or(0, |inventory| inventory.statistics.paths),
         schemas: source::Sources::new(&parsed).schemas().len(),
